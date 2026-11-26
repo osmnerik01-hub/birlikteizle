@@ -1,10 +1,10 @@
-import { createMessageQueue } from '/message-queue.js?v=447d65ce67b55268';
-import { WatchPlayer } from '/player.js?v=447d65ce67b55268';
-import { resolveMediaSource } from '/media-source.js?v=447d65ce67b55268';
-import { permissionsFor, PERMISSIONS, controllerOf } from '/room-policy.js?v=447d65ce67b55268';
-import { approximateLocation } from '/location.js?v=447d65ce67b55268';
-import { createIncomingTracker, createChatSound } from '/chat-notifications.js?v=447d65ce67b55268';
-import { setupChatResize } from '/chat-resize.js?v=447d65ce67b55268';
+import { createMessageQueue } from '/message-queue.js?v=7c966d1d68d8ca6c';
+import { WatchPlayer } from '/player.js?v=7c966d1d68d8ca6c';
+import { resolveMediaSource } from '/media-source.js?v=7c966d1d68d8ca6c';
+import { permissionsFor, PERMISSIONS, controllerOf } from '/room-policy.js?v=7c966d1d68d8ca6c';
+import { approximateLocation } from '/location.js?v=7c966d1d68d8ca6c';
+import { createIncomingTracker, createChatSound } from '/chat-notifications.js?v=7c966d1d68d8ca6c';
+import { setupChatResize } from '/chat-resize.js?v=7c966d1d68d8ca6c';
 setupChatResize();
 const $ = selector => document.querySelector(selector);
 const video = $('#video');
@@ -39,7 +39,7 @@ const player = new WatchPlayer(video, {
 let firebaseBackend;
 const backendReady = fetch('/app-config.json', { cache: 'no-store' }).then(response => response.ok ? response.json() : { backend: 'node' }).then(async config => {
   if (config.backend !== 'firebase') return;
-  const { createFirebaseBackend } = await import('/firebase-client.js?v=447d65ce67b55268');
+  const { createFirebaseBackend } = await import('/firebase-client.js?v=7c966d1d68d8ca6c');
   firebaseBackend = await createFirebaseBackend();
   const sweep = () => firebaseBackend.cleanupExpired().catch(() => {});
   sweep(); setInterval(sweep, 10 * 60 * 1000);
