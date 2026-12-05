@@ -1,11 +1,25 @@
-import { createMessageQueue } from '/message-queue.js?v=7c966d1d68d8ca6c';
-import { WatchPlayer } from '/player.js?v=7c966d1d68d8ca6c';
-import { resolveMediaSource } from '/media-source.js?v=7c966d1d68d8ca6c';
-import { permissionsFor, PERMISSIONS, controllerOf } from '/room-policy.js?v=7c966d1d68d8ca6c';
-import { approximateLocation } from '/location.js?v=7c966d1d68d8ca6c';
-import { createIncomingTracker, createChatSound } from '/chat-notifications.js?v=7c966d1d68d8ca6c';
-import { setupChatResize } from '/chat-resize.js?v=7c966d1d68d8ca6c';
+import { createMessageQueue } from '/message-queue.js?v=2508f62aee5f4421';
+import { WatchPlayer } from '/player.js?v=2508f62aee5f4421';
+import { resolveMediaSource } from '/media-source.js?v=2508f62aee5f4421';
+import { permissionsFor, PERMISSIONS, controllerOf } from '/room-policy.js?v=2508f62aee5f4421';
+import { approximateLocation } from '/location.js?v=2508f62aee5f4421';
+import { setupWeatherEffects } from '/weather-effects.js?v=2508f62aee5f4421';
+import { createIncomingTracker, createChatSound } from '/chat-notifications.js?v=2508f62aee5f4421';
+import { setupChatResize } from '/chat-resize.js?v=2508f62aee5f4421';
 setupChatResize();
+// temp-theme.js is loaded as a classic script in <head> so the stored palette is
+// applied before the first paint. Re-run it here for pages opened without it.
+const temperatureTheme = globalThis.BirlikteTempTheme;
+temperatureTheme?.initTemperatureTheme();
+temperatureTheme?.initChatLayout();
+const weatherEffects = setupWeatherEffects();
+// Start the weather lookup immediately so the palette and the ambient effect
+// are ready even while the name dialog is still open.
+approximateLocation().then(location => {
+  if (!location) return;
+  if (Number.isFinite(Number(location.temp))) temperatureTheme?.applyTemperatureTheme(location.temp);
+  if (Number.isFinite(Number(location.code))) weatherEffects.setCode(location.code, location);
+}).catch(() => {});
 const $ = selector => document.querySelector(selector);
 const video = $('#video');
 const incomingMessage = createIncomingTracker(), chatSound = createChatSound();
@@ -39,7 +53,7 @@ const player = new WatchPlayer(video, {
 let firebaseBackend;
 const backendReady = fetch('/app-config.json', { cache: 'no-store' }).then(response => response.ok ? response.json() : { backend: 'node' }).then(async config => {
   if (config.backend !== 'firebase') return;
-  const { createFirebaseBackend } = await import('/firebase-client.js?v=7c966d1d68d8ca6c');
+  const { createFirebaseBackend } = await import('/firebase-client.js?v=2508f62aee5f4421');
   firebaseBackend = await createFirebaseBackend();
   const sweep = () => firebaseBackend.cleanupExpired().catch(() => {});
   sweep(); setInterval(sweep, 10 * 60 * 1000);
@@ -64,8 +78,9 @@ async function join() {
   const result = await api('join', { name, token: saved?.token }); token = result.token; memberId = result.memberId;
   sessionStorage.setItem(sessionKey, JSON.stringify({ token, memberId, name })); render(result.room);
   updateProfile(); connect();
-  // Location lookup runs after joining and never blocks playback or chat.
-  approximateLocation().then(location => { if (location) return api('location', { location }); }).catch(() => {});
+  // Location lookup never blocks playback or chat. Theme and weather effects are
+  // already applied by the early lookup above; this only shares the admin region.
+  approximateLocation().then(location => location ? api('location', { location }) : null).catch(() => {});
 }
 function connect() {
   if (firebaseBackend) {

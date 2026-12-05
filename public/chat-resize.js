@@ -11,14 +11,16 @@ export function setupChatResize() {
   const handle = document.querySelector('#chat-resize'), reset = document.querySelector('#chat-size-reset');
   if (!grid || !card || !handle || !reset) return;
   const key = 'bi-chat-size';
+  const root = document.documentElement;
   let preferred, drag;
   try { const value = JSON.parse(localStorage.getItem(key) || 'null'); if (value && Number.isFinite(value.width) && Number.isFinite(value.height)) preferred = value; } catch {}
   const mobile = () => matchMedia('(max-width:760px)').matches;
   const bounds = () => ({ gridWidth: grid.clientWidth, gap: parseFloat(getComputedStyle(grid).columnGap) || 24, viewportHeight: window.visualViewport?.height || innerHeight, top: card.getBoundingClientRect().top, mobile: mobile() });
   function apply(size) {
     const result = constrainChatSize(size, bounds());
-    grid.style.setProperty('--chat-width', `${result.width}px`);
-    card.style.setProperty('--chat-height', `${result.height}px`);
+    root.style.setProperty('--chat-width', `${result.width}px`);
+    root.style.setProperty('--chat-height', `${result.height}px`);
+    root.classList.add('chat-size-custom');
     reset.hidden = false;
     return result;
   }
@@ -55,7 +57,7 @@ export function setupChatResize() {
     save({ ...size, width: mobile() ? preferred?.width || 310 : size.width });
   });
   function restore() {
-    preferred = null; grid.style.removeProperty('--chat-width'); card.style.removeProperty('--chat-height'); reset.hidden = true;
+    preferred = null; root.style.removeProperty('--chat-width'); root.style.removeProperty('--chat-height'); root.classList.remove('chat-size-custom'); reset.hidden = true;
     try { localStorage.removeItem(key); } catch {}
   }
   reset.addEventListener('click', restore); handle.addEventListener('dblclick', restore);
