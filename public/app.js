@@ -1,11 +1,11 @@
-import { createMessageQueue } from '/message-queue.js?v=2508f62aee5f4421';
-import { WatchPlayer } from '/player.js?v=2508f62aee5f4421';
-import { resolveMediaSource } from '/media-source.js?v=2508f62aee5f4421';
-import { permissionsFor, PERMISSIONS, controllerOf } from '/room-policy.js?v=2508f62aee5f4421';
-import { approximateLocation } from '/location.js?v=2508f62aee5f4421';
-import { setupWeatherEffects } from '/weather-effects.js?v=2508f62aee5f4421';
-import { createIncomingTracker, createChatSound } from '/chat-notifications.js?v=2508f62aee5f4421';
-import { setupChatResize } from '/chat-resize.js?v=2508f62aee5f4421';
+import { createMessageQueue } from '/message-queue.js?v=bbc4c6e83362052f';
+import { WatchPlayer } from '/player.js?v=bbc4c6e83362052f';
+import { resolveMediaSource } from '/media-source.js?v=bbc4c6e83362052f';
+import { permissionsFor, PERMISSIONS, controllerOf } from '/room-policy.js?v=bbc4c6e83362052f';
+import { approximateLocation } from '/location.js?v=bbc4c6e83362052f';
+import { setupWeatherEffects } from '/weather-effects.js?v=bbc4c6e83362052f';
+import { createIncomingTracker, createChatSound } from '/chat-notifications.js?v=bbc4c6e83362052f';
+import { setupChatResize } from '/chat-resize.js?v=bbc4c6e83362052f';
 setupChatResize();
 // temp-theme.js is loaded as a classic script in <head> so the stored palette is
 // applied before the first paint. Re-run it here for pages opened without it.
@@ -53,7 +53,7 @@ const player = new WatchPlayer(video, {
 let firebaseBackend;
 const backendReady = fetch('/app-config.json', { cache: 'no-store' }).then(response => response.ok ? response.json() : { backend: 'node' }).then(async config => {
   if (config.backend !== 'firebase') return;
-  const { createFirebaseBackend } = await import('/firebase-client.js?v=2508f62aee5f4421');
+  const { createFirebaseBackend } = await import('/firebase-client.js?v=bbc4c6e83362052f');
   firebaseBackend = await createFirebaseBackend();
   const sweep = () => firebaseBackend.cleanupExpired().catch(() => {});
   sweep(); setInterval(sweep, 10 * 60 * 1000);

@@ -1,5 +1,5 @@
-import { authErrorMessage } from '/admin-auth.js?v=2508f62aee5f4421';
-import { PERMISSIONS, permissionsFor } from '/room-policy.js?v=2508f62aee5f4421';
+import { authErrorMessage } from '/admin-auth.js?v=bbc4c6e83362052f';
+import { PERMISSIONS, permissionsFor } from '/room-policy.js?v=bbc4c6e83362052f';
 const $ = selector => document.querySelector(selector);
 let backend, selected, detail, cursor, rooms = [], toastTimer;
 function toast(message, error = false) { const el = $('#admin-toast'); el.textContent = message; el.classList.toggle('error', error); el.hidden = false; clearTimeout(toastTimer); toastTimer = setTimeout(() => el.hidden = true, 6000); }
@@ -95,7 +95,7 @@ $('#logout').onclick = event => run(event.currentTarget, async () => { await bac
 
 async function start() {
   const config = await (await fetch('/app-config.json', { cache: 'no-store' })).json();
-  if (config.backend === 'firebase') { const { createAdminBackend } = await import('/admin-client.js?v=2508f62aee5f4421'); backend = createAdminBackend(); backend.watchIdentity(identity, loginError); }
+  if (config.backend === 'firebase') { const { createAdminBackend } = await import('/admin-client.js?v=bbc4c6e83362052f'); backend = createAdminBackend(); backend.watchIdentity(identity, loginError); }
   else {
     $('#google-login').hidden = true; $('#node-login').hidden = false; $('#login-status').textContent = 'Sunucunun ADMIN_TOKEN anahtarıyla giriş yap.';
     $('#login-description').textContent = 'Bu sunucunun yönetici anahtarıyla odaları yönetebilirsin. İzleme odasındaki misafir kimliğin korunur.';
